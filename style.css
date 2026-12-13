@@ -1,0 +1,31 @@
+html,body{margin:0;height:100%;background:#0b0a14;color:#eee8f4;overflow:hidden;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 10px;background:#120f1e;font-size:14px}
+#top .name{font-weight:bold;color:#ffd447;letter-spacing:1px;white-space:nowrap}
+#top .btns{display:flex;gap:6px}
+#top button{background:#2b2645;color:#eee8f4;border:1px solid #4d4680;border-radius:8px;padding:4px 9px;font-size:13px;white-space:nowrap}
+#top button.off{background:#222;color:#888;border-color:#444}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000}
+#overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;text-shadow:0 2px 0 #000,0 0 6px #000;cursor:pointer}
+#overlay.show{display:flex;background:rgba(10,8,22,.74)}
+#overlay h1{font-size:28px;margin:0 0 2px;color:#ffd447;letter-spacing:2px}
+#overlay .en{font-size:13px;color:#5ee0ff;letter-spacing:4px;margin-bottom:12px}
+#overlay p{margin:4px 14px;font-size:14px;line-height:1.55;max-width:340px}
+#overlay .keys{font-size:13px;color:#cfc6e6}
+#overlay .tap{margin-top:14px;color:#9fe08a;font-size:16px;animation:blink 1.2s infinite}
+#overlay .score{font-size:20px;color:#ffd447}
+@keyframes blink{50%{opacity:.35}}
+#ctrl{display:none;align-items:center;justify-content:space-between;padding:6px 16px;background:#120f1e;height:74px;box-sizing:border-box}
+#ctrl .hint{font-size:12px;color:#a9a0c8;line-height:1.5}
+#btnBomb{width:120px;height:58px;border:none;border-radius:29px;background:#c8463a;color:#fff;font-size:20px;font-weight:bold;
+  box-shadow:inset 0 -5px 0 #8a2a22;touch-action:none}
+#btnBomb.on{filter:brightness(1.35);transform:translateY(2px)}
+@media (pointer:coarse){#ctrl{display:flex}}
+#links{display:flex;justify-content:center;gap:18px;padding:5px 8px 7px;font-size:12px;background:#0b0a14}
+#links a{color:#8fd8ff;text-decoration:none}
+#links a:hover{text-decoration:underline}

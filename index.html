@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>塩の星レイド — SALT STAR RAID</title>
+<meta name="description" content="白い塩の惑星の上空を飛ぶ、レトロな縦スクロールシューティング。空の敵はショット、地上の砲台はボムで撃ち分ける。スマホでもPCでも登録不要ですぐ遊べるオリジナルゲーム。">
+<meta name="theme-color" content="#120f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="塩の星レイド">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+<!-- アクセス解析（GA4）。Co Creation Lab のサイトと同じ測定 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4JBQRB5E9M"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4JBQRB5E9M');
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="name">塩の星レイド</span>
+    <span class="btns">
+      <button id="btnSnd" type="button">音 ON</button>
+      <button id="btnPause" type="button">一時停止</button>
+    </span>
+  </div>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="overlay"></div>
+  </div>
+  <div id="ctrl">
+    <span class="hint">指でなぞって移動<br>さわっている間ショット</span>
+    <button id="btnBomb" type="button">ボム</button>
+  </div>
+  <div id="links">
+    <a href="https://cocreation-lab.itch.io/" target="_blank" rel="noopener">audio_asset_lab（itch.io）</a>
+    <a href="/games/">← ゲーム一覧へ</a>
+  </div>
+</div>
+<script src="game.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

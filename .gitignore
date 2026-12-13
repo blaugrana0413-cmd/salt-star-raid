@@ -1,0 +1,10 @@
+.env
+*_state.json
+*.stl
+*.step
+*.stp
+*.3mf
+*.mp4
+*.mov
+Thumbs.db
+desktop.ini
