@@ -1,6 +1,6 @@
 // ネットにつながっていれば新しい版を取りに行き、つながらないときは前に保存した版で遊べるようにする
-const CACHE = 'ssr-v2';
-const FILES = ['./', 'index.html', 'style.css?v=1', 'game.js?v=1', 'assets/frames/tsubame_00.png?v=2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const CACHE = 'ssr-v3';
+const FILES = ['./', 'index.html', 'style.css?v=1', 'game.js?v=2', 'assets/frames/tsubame_00.png?v=2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
