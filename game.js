@@ -3,6 +3,59 @@
 const W = 192, H = 256;          // 画面の大きさ（ドット）
 const LEN = 4096, MH = LEN + H;  // 1 周の長さと、地図の高さ（つなぎ目用に 1 画面分足す）
 const CY = 3740;                 // 塩の城塞（ボス）の位置
+
+const I18N = {
+  ja: {
+    docTitle: '塩の星レイド — SALT STAR RAID',
+    topName: '塩の星レイド',
+    btnLang: 'EN',
+    sndOn: '音 ON', sndOff: '音 OFF',
+    pause: '一時停止', resume: '再開',
+    bomb: 'ボム',
+    ctrlHint: '指でなぞって移動<br>さわっている間ショット',
+    lnkGames: '← ゲーム一覧へ',
+    titleHtml: (isT, hiVal) =>
+      `<h1>塩の星レイド</h1><div class="en">SALT STAR RAID</div>
+      <p>白い塩におおわれた惑星。地下の城塞が、空へ機械の群れを放ちはじめた。<br>小型機「ツバメ号」で塩原を飛び、城塞の核をこわせ。</p>
+      <p>空の敵は <b>ショット</b>、地上の砲台は <b>ボム</b>（前の照準に落ちる）。<br>塩原のどこかに眠る <b>石碑</b> は、ボムを当てると姿をあらわす。</p>
+      <p class="keys">${isT ? '指でなぞって移動／さわっている間ショット／右下のボタンでボム（2 本目の指でも）'
+        : '矢印キー or WASD で移動／Z・スペースでショット／X でボム／P で一時停止'}</p>
+      ${hiVal ? `<p class="keys">HI SCORE ${hiVal}</p>` : ''}
+      <p class="tap">${isT ? 'タップしてスタート' : 'Enter かクリックでスタート'}</p>`,
+    pauseHtml: isT => `<h1>一時停止</h1><p class="tap">${isT ? 'タップで再開' : 'P か Enter で再開'}</p>`,
+    overHtml: (sc, hiVal, lp, found, total) =>
+      `<h1>GAME OVER</h1><p class="score">SCORE ${sc}</p><p>HI SCORE ${hiVal}　／　${lp} 周目</p>
+      <p class="keys">見つけた石碑: ${found} / ${total}（この周）</p>
+      <p class="tap">タップ / Enter でもう一度</p>`,
+  },
+  en: {
+    docTitle: 'SALT STAR RAID — Retro Vertical Shooter',
+    topName: 'SALT STAR RAID',
+    btnLang: 'JP',
+    sndOn: 'SFX ON', sndOff: 'SFX OFF',
+    pause: 'Pause', resume: 'Resume',
+    bomb: 'BOMB',
+    ctrlHint: 'Drag to move<br>Auto-shot while touching',
+    lnkGames: '← Co:Creation Game Lab',
+    titleHtml: (isT, hiVal) =>
+      `<h1>SALT STAR RAID</h1><div class="en">RETRO VERTICAL SHOOTER</div>
+      <p>Across a planet blanketed in white salt, an underground fortress unleashes mechanical swarms.<br>Pilot the Tsubame fighter and destroy the Salt Citadel core!</p>
+      <p>Shoot air enemies with <b>Shot</b>, and bomb ground turrets with <b>Bomb</b> (aims at the reticle ahead).<br>Drop bombs on hidden <b>Monoliths</b> in the salt flats for bonus points.</p>
+      <p class="keys">${isT ? 'Drag to move / Touch to shoot / BOMB button (or 2nd finger)'
+        : 'Arrows or WASD: Move / Z or Space: Shot / X: Bomb / P: Pause'}</p>
+      ${hiVal ? `<p class="keys">HI SCORE ${hiVal}</p>` : ''}
+      <p class="tap">${isT ? 'Tap to Start' : 'Press Enter or Click to Start'}</p>`,
+    pauseHtml: isT => `<h1>PAUSED</h1><p class="tap">${isT ? 'Tap to Resume' : 'Press P or Enter to Resume'}</p>`,
+    overHtml: (sc, hiVal, lp, found, total) =>
+      `<h1>GAME OVER</h1><p class="score">SCORE ${sc}</p><p>HI SCORE ${hiVal} / LOOP ${lp}</p>
+      <p class="keys">Monoliths Found: ${found} / ${total} (This Loop)</p>
+      <p class="tap">Tap or Press Enter to Retry</p>`,
+  }
+};
+const qLang = new URLSearchParams(location.search).get('lang');
+let lang = (qLang === 'en' || qLang === 'ja') ? qLang
+  : (localStorage.getItem('ssrLang') || (location.hostname.includes('itch') || !(navigator.language || '').toLowerCase().startsWith('ja') ? 'en' : 'ja'));
+const L = () => I18N[lang];
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false;
 const stage = document.getElementById('stage'), ov = document.getElementById('overlay');
@@ -474,9 +527,7 @@ function startGame() {
 function gameOver() {
   state = 'over';
   if (score > hi) { hi = score; localStorage.setItem('ssr-hi', hi); }
-  showOverlay(`<h1>GAME OVER</h1><p class="score">SCORE ${score}</p><p>HI SCORE ${hi}　／　${loop} 周目</p>
-    <p class="keys">見つけた石碑: ${grounds.filter(g => g.k === 'mono' && g.found).length} / ${MONOS.length}（この周）</p>
-    <p class="tap">タップ / Enter でもう一度</p>`);
+  showOverlay(L().overHtml(score, hi, loop, grounds.filter(g => g.k === 'mono' && g.found).length, MONOS.length));
   if (typeof gtag === 'function') gtag('event', 'ssr_game_over', { score, loop });
 }
 
@@ -650,28 +701,43 @@ function showOverlay(html) { ov.innerHTML = html; ov.classList.add('show'); }
 function hideOverlay() { ov.classList.remove('show'); ov.innerHTML = ''; }
 const isTouch = matchMedia('(pointer:coarse)').matches;
 function titleScreen() {
-  showOverlay(`<h1>塩の星レイド</h1><div class="en">SALT STAR RAID</div>
-    <p>白い塩におおわれた惑星。地下の城塞が、空へ機械の群れを放ちはじめた。<br>小型機「ツバメ号」で塩原を飛び、城塞の核をこわせ。</p>
-    <p>空の敵は <b>ショット</b>、地上の砲台は <b>ボム</b>（前の照準に落ちる）。<br>塩原のどこかに眠る <b>石碑</b> は、ボムを当てると姿をあらわす。</p>
-    <p class="keys">${isTouch ? '指でなぞって移動／さわっている間ショット／右下のボタンでボム（2 本目の指でも）'
-      : '矢印キー or WASD で移動／Z・スペースでショット／X でボム／P で一時停止'}</p>
-    ${hi ? `<p class="keys">HI SCORE ${hi}</p>` : ''}
-    <p class="tap">${isTouch ? 'タップしてスタート' : 'Enter かクリックでスタート'}</p>`);
+  showOverlay(L().titleHtml(isTouch, hi));
 }
 function setPause(v) {
   if (state !== 'play') return;
   paused = v;
-  document.getElementById('btnPause').textContent = v ? '再開' : '一時停止';
-  if (v) showOverlay(`<h1>一時停止</h1><p class="tap">${isTouch ? 'タップで再開' : 'P か Enter で再開'}</p>`); else hideOverlay();
+  document.getElementById('btnPause').textContent = v ? L().resume : L().pause;
+  if (v) showOverlay(L().pauseHtml(isTouch)); else hideOverlay();
 }
 ov.addEventListener('click', () => {
   if (state === 'play' && paused) setPause(false); else if (state !== 'play') startGame();
 });
 document.getElementById('btnPause').addEventListener('click', e => { e.currentTarget.blur(); setPause(!paused); });
 const btnSnd = document.getElementById('btnSnd');
-function refreshSnd() { btnSnd.textContent = soundOn ? '音 ON' : '音 OFF'; btnSnd.classList.toggle('off', !soundOn); if (master) master.gain.value = soundOn ? 0.55 : 0; }
+function refreshSnd() { btnSnd.textContent = soundOn ? L().sndOn : L().sndOff; btnSnd.classList.toggle('off', !soundOn); if (master) master.gain.value = soundOn ? 0.55 : 0; }
 btnSnd.addEventListener('click', e => { soundOn = !soundOn; localStorage.setItem('ssr-sound', soundOn ? 'on' : 'off'); refreshSnd(); e.currentTarget.blur(); });
-refreshSnd();
+function applyLang() {
+  const t = L();
+  document.documentElement.lang = lang;
+  document.title = t.docTitle;
+  document.getElementById('topName').textContent = t.topName;
+  document.getElementById('btnLang').textContent = t.btnLang;
+  document.getElementById('btnPause').textContent = paused ? t.resume : t.pause;
+  document.getElementById('btnBomb').textContent = t.bomb;
+  document.getElementById('ctrlHint').innerHTML = t.ctrlHint;
+  document.getElementById('lnkGames').textContent = t.lnkGames;
+  refreshSnd();
+  if (state === 'title') titleScreen();
+  else if (state === 'play' && paused) showOverlay(t.pauseHtml(isTouch));
+  else if (state === 'over') showOverlay(t.overHtml(score, hi, loop, grounds.filter(g => g.k === 'mono' && g.found).length, MONOS.length));
+}
+document.getElementById('btnLang').addEventListener('click', e => {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  localStorage.setItem('ssrLang', lang);
+  applyLang();
+  e.currentTarget.blur();
+});
+applyLang();
 
 // キーボード
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', KeyZ: 'shot', KeyJ: 'shot', Space: 'shot' };
