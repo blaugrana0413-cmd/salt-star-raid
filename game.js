@@ -48,7 +48,22 @@ const SHIP_BODY = [
   '.ddd.wtdtw.ddd.',
   '.....wd.dw.....'];
 const SHIP = [sprite([...SHIP_BODY, '.....y...y.....', '.....o...o.....']), sprite([...SHIP_BODY, '.....o...o.....', '...............'])];
-const SHIP_SH = silhouette(SHIP[1], 'rgba(20,10,30,0.32)');
+let SHIP_SH = silhouette(SHIP[1], 'rgba(20,10,30,0.32)');
+(() => {
+  const img = new Image();
+  img.onload = () => {
+    const makeFrame = (bright) => {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0);
+      if (bright) { g.fillStyle = '#ffe066'; g.fillRect(9, img.height - 2, 2, 2); g.fillRect(13, img.height - 2, 2, 2); }
+      return c;
+    };
+    SHIP[0] = makeFrame(true);
+    SHIP[1] = makeFrame(false);
+    SHIP_SH = silhouette(SHIP[1], 'rgba(20,10,30,0.32)');
+  };
+  img.src = 'assets/frames/tsubame_00.png?v=2';
+})();
 const MINI = sprite(['..w..', '.wtw.', 'wtttw', 'd.t.d']);
 // 空の敵
 const SKIM = [sprite(['m.........m', 'mm.......mm', '.mm.....mm.', '.mpm.w.mpm.', '..mpmwmpm..', '..mppkppm..', '...mpppm...', '....mmm....', '.....r.....']),
@@ -604,7 +619,7 @@ function draw() {
       const k = b.t / b.T, x = b.x0 + (b.tx - b.x0) * k, y = b.y0 + (sy(b.tw) - b.y0) * k, r = Math.round(2.6 - k * 1.8);
       disc(ctx, '#2a2630', x, y, r + 1); disc(ctx, (b.t >> 1) & 1 ? '#ffe066' : '#ff9a3c', x, y, r);
     });
-    if (P.alive && !(P.inv && (P.inv >> 2) & 1)) ctx.drawImage(SHIP_SH, (P.x - 7 + 10) | 0, (P.y - 7 + 16) | 0);
+    if (P.alive && !(P.inv && (P.inv >> 2) & 1)) ctx.drawImage(SHIP_SH, (P.x - SHIP_SH.width / 2 + 10) | 0, (P.y - SHIP_SH.height / 2 + 16) | 0);
     ctx.fillStyle = '#ffe066';
     shots.forEach(s => ctx.fillRect(s.x | 0, s.y | 0, 1, 5));
     ctx.fillStyle = '#ffffff';
@@ -616,7 +631,7 @@ function draw() {
     if (f.flash) { f.flash--; img = silhouette(img, '#ffffff'); }
     ctx.drawImage(img, (f.x - img.width / 2) | 0, (f.y - img.height / 2) | 0);
   });
-  if (state === 'play' && P.alive && !(P.inv && (P.inv >> 2) & 1)) ctx.drawImage(SHIP[(frame >> 2) & 1], (P.x - 7) | 0, (P.y - 7) | 0);
+  if (state === 'play' && P.alive && !(P.inv && (P.inv >> 2) & 1)) { const sImg = SHIP[(frame >> 2) & 1]; ctx.drawImage(sImg, (P.x - sImg.width / 2) | 0, (P.y - sImg.height / 2) | 0); }
   ebul.forEach(b => { ctx.fillStyle = (frame >> 2) & 1 ? '#ffffff' : '#ff6ab0'; ctx.fillRect((b.x - 1) | 0, (b.y - 1) | 0, 3, 3); ctx.fillStyle = '#ff2a7a'; ctx.fillRect(b.x | 0, b.y | 0, 1, 1); });
   fx.forEach(e => { if (e.wy === undefined) drawExplosion(e.x, e.y, e.t, e.big); });
   pops.forEach(p => text(p.s, (p.x - textW(p.s) / 2) | 0, (p.y - p.t * 0.4 - 8) | 0, '#ffe066'));
